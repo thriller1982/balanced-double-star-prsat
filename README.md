@@ -2,7 +2,7 @@
 
 **thriller1982** · [ORCID](https://orcid.org/0009-0005-9968-512X) · Preprint v1.0.0 · 14 December 2026
 
-[English PDF](manuscript/balanced-double-star-prsat-en.pdf) · [中文论文](manuscript/balanced-double-star-prsat-zh.pdf) · [Release](https://github.com/thriller1982/balanced-double-star-prsat/releases/tag/v1.0.0)
+[Zenodo DOI 10.5281/zenodo.25175053](https://doi.org/10.5281/zenodo.25175053) · [English PDF](manuscript/balanced-double-star-prsat-en.pdf) · [中文论文](manuscript/balanced-double-star-prsat-zh.pdf) · [Release](https://github.com/thriller1982/balanced-double-star-prsat/releases/tag/v1.0.0)
 
 Let $s \ge 2$ be an integer, and let $D(s) = S_{s+1,s+1}$ denote the balanced double star obtained from an edge by attaching $s$ private leaves to each endpoint. A proper edge-coloring of a graph is safe if it contains no rainbow copy of $D(s)$, and a graph $G$ is properly rainbow $D(s)$-saturated if $G$ admits a safe proper edge-coloring whereas $G + xy$ admits none for any non-edge $xy \notin E(G)$ (global recoloring permitted). We prove that for every fixed $s \ge 2$,
 \[
