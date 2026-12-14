@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this preprint using the following metadata."
+title: "Tight Asymptotic Proper Rainbow Saturation Numbers for Balanced Double Stars"
+version: "1.0.0"
+date-released: "2026-12-14"
+type: article
+authors:
+  - family-names: "thriller1982"
+    orcid: "https://orcid.org/0009-0005-9968-512X"
+repository-code: "https://github.com/thriller1982/balanced-double-star-prsat"

@@ -1,0 +1,394 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,fontspec,xcolor,booktabs}
+\usepackage[unicode,colorlinks=true,allcolors=teal]{hyperref}
+\definecolor{ink}{HTML}{123D54}
+\setlength\parindent{1.25em}
+\setlength\parskip{3pt}
+\linespread{1.08}
+\setlength\emergencystretch{2em}
+\raggedbottom
+\pagestyle{myheadings}
+\markright{\small\textcolor{ink}{\textsf{BALANCED DOUBLE STARS \quad / \quad PROPER RAINBOW SATURATION}}\hfill\textsf{v1.0.0}\qquad}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sat}{\operatorname{sat}^*}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{ink}#1}\quad}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+\begin{document}
+\thispagestyle{empty}
+\noindent\textsf{\color{teal}COMBINATORICS \quad / \quad PREPRINT}\hfill\textsf{14 DEC 2026 \quad v1.0.0}
+\par\noindent{\color{ink}\rule{\linewidth}{1pt}}
+\begin{center}
+{\LARGE\bfseries\color{ink}
+Tight Asymptotic Proper Rainbow Saturation Numbers for Balanced Double Stars
+\par}\vspace{9pt}
+{\large thriller1982}\quad\href{https://orcid.org/0009-0005-9968-512X}{ORCID 0009-0005-9968-512X}
+\end{center}
+
+\begin{quotation}\small
+\noindent\textbf{Abstract.} Let $s \ge 2$ be an integer, and let $D(s) = S_{s+1,s+1}$ denote the balanced double star obtained from an edge by attaching $s$ private leaves to each endpoint. A proper edge-coloring of a graph is \emph{safe} if it contains no rainbow copy of $D(s)$, and a graph $G$ is \emph{properly rainbow $D(s)$-saturated} if $G$ admits a safe proper edge-coloring whereas adding any non-edge leaves no safe proper edge-coloring (global recoloring is permitted). We determine the tight asymptotic proper rainbow saturation number for every fixed $s \ge 2$:
+\[
+ \sat(n, D(s)) = \frac{(s+1)^2}{2s+3}\,n + O_s(1).
+\]
+This closes the remaining $1/(4s+6)$ linear-coefficient gap between the lower bound of Lane and Morrison and the upper bound of Buchanan. The proof combines high-high witness marking, witness minimization with deferred coloring, global recoloring for $s \ge 8$, exact rational budget certificates for $3 \le s \le 7$, and component accounting for $s = 2$.
+\end{quotation}
+
+\section{Introduction and main result}
+
+All graphs in this paper are finite and simple. For an integer $s \ge 2$, let $D(s)$ denote the balanced double star with two adjacent centers, each adjacent to $s$ private leaves (so both centers have degree $s+1$ in $D(s)$, denoted $S_{s+1,s+1}$ in \cite{lm}). A proper edge-coloring of a graph $G$ is \emph{safe} if $G$ contains no rainbow subgraph isomorphic to $D(s)$, i.e., no copy of $D(s)$ whose $2s+1$ edges receive pairwise distinct colors. A graph $G$ is \emph{properly rainbow $D(s)$-saturated} if $G$ admits at least one safe proper edge-coloring, while for every non-edge $xy \notin E(G)$, the graph $G + xy$ admits no safe proper edge-coloring. Notice that global recoloring is allowed after adding $xy$: saturation does not fix the initial coloring. Let $\sat(n, D(s))$ denote the minimum number of edges in an $n$-vertex properly rainbow $D(s)$-saturated graph.
+
+Lane and Morrison \cite[Theorem 6.9(2)]{lm} initiated the systematic study of proper rainbow saturation for trees. For the balanced double star $S_{s+1,s+1}$ ($s \ge 2$), they proved
+\[
+ \frac{s}{2}\,n - O_s(1) \le \sat(n, D(s)) \le \frac{4s}{4s+1}\cdot\frac{s+1}{2}\,n + O_s(1),
+\]
+and in \cite[Section 7, after Problem 7.2]{lm} explicitly asked for the tight leading constant when $s \ge 2$. In his 2025 dissertation, Buchanan \cite[Theorem 6.13]{buchanan} improved the upper bound for double stars $S_{p,q}$ to $\frac{p(p+q)}{2(p+q+1)}n + O(1)$, which for $p=q=s+1$ gives
+\[
+ \sat(n, D(s)) \le \frac{(s+1)^2}{2s+3}\,n + O_s(1).
+\]
+His matching lower-bound strengthening \cite[Corollary 6.12]{buchanan} requires the unbalanced condition $p < q$, leaving the balanced case $p = q = s+1$ open. Related tree results of Baker et al.\ \cite[Section 3]{baker} require diameter at least $4$ (whereas double stars have diameter $3$), and Bo, Lian, and Liu \cite{bll} treat weak rainbow saturation with sequential edge addition. Our main theorem resolves the balanced case completely up to an additive constant depending on $s$.
+
+\begin{theorem}\label{thm:main}
+For every fixed integer $s \ge 2$,
+\[
+ \sat(n, D(s)) = \frac{(s+1)^2}{2s+3}\,n + O_s(1).
+\]
+\end{theorem}
+
+The upper bound follows from an explicit cyclic-block construction ($n \ge 12(2s+3)$) modeled on Buchanan's degree-threshold structure, verified in Section~\ref{sec:upper}. As motivation for the lower-bound difficulties, Section~\ref{sec:upper} also records that if high-degree vertices ($d(v) > s$) induce only $o(n)$ edges, a clean coloring argument immediately yields the $\frac{(s+1)^2}{2s+3}n$ threshold. To handle graphs with linearly many edges between high-degree vertices—and without assuming fixed-coloring saturation—Sections~\ref{sec:witness}--\ref{sec:s2} develop a unified discharging and global recoloring framework:
+\begin{enumerate}
+ \item We protect existing high-high potential center edges via minimal monochromatic witness pairs, classify high vertices by excess $k_h = d(h)-s$, and prove a \emph{Deferred Coloring Lemma} (Section~\ref{sec:witness}) excluding low-weight degree-$s$ vertices outside $O_s(1)$ exceptions.
+ \item For $s \ge 8$ (Section~\ref{sec:large-s}), a fractional budget $B(k) = (2s+1+\frac{1}{s+2})k - (s+1)$ with witness-swap refunds, weak-neighbor exclusions, and local recoloring closes all cases.
+ \item For $3 \le s \le 7$ (Section~\ref{sec:small-s}), exact rational budget certificates over local Type-1 configurations reduce all remaining cases to explicit recoloring lemmas and finite exceptions.
+ \item For $s = 2$ (Section~\ref{sec:s2}), we analyze connected components of the subgraph induced by excess-$1$ vertices via Vizing's theorem, component degree accounting, and targeted local recolorings.
+\end{enumerate}
+
+\section{Explicit upper-bound construction and sparse-$H$ threshold}\label{sec:upper}
+
+We first verify the upper bound of Theorem~\ref{thm:main} for all $n \ge 12(2s+3)$ by adjusting block sizes around Buchanan's degree threshold so that hubs remain independent.
+
+\begin{proposition}\label{prop:upper}
+For every integer $s \ge 2$ and all $n \ge 12(2s+3)$, there exists a properly rainbow $D(s)$-saturated $n$-vertex graph $G_{n,s}$ with $\frac{(s+1)^2}{2s+3}n + O_s(1)$ edges.
+\end{proposition}
+
+\begin{proof}
+Let $t$ be the largest integer at most $n/(2s+3)$ satisfying $t \equiv n \pmod 2$. Set $M = n - t$, which is even, and partition $M$ cyclic vertices ordered modulo $M$ into $t$ contiguous blocks, giving every block at least $2s+2$ vertices and merging the remainder (fewer than $4s+6$ vertices) into the first block. Place $t$ independent hubs, one adjacent to every vertex of its assigned block. On the cyclic vertices, add a circulant $(s-1)$-regular graph: for each $1 \le j \le \lfloor(s-1)/2\rfloor$, join vertices at cyclic difference $\pm(M/2 - j) \pmod M$, and if $s-1$ is odd add the antipodal matching of step $M/2$. Since $n \ge 12(2s+3)$, we have $t \ge 10$, $M \ge 10(2s+2)$, maximum block size $< 6s+8$, and minimum cyclic step at least $5(2s+2) - (s-1)/2 > 6s+8$. Hence all steps are distinct, no intra-block edges exist, and every cyclic vertex has degree $s$ while every hub has degree $\ge 2s+2$.
+
+In $G_{n,s}$, every edge is incident to at least one cyclic vertex of degree $s < s+1$, so $G_{n,s}$ contains no copy of $D(s)$ at all; thus every proper edge-coloring is safe. Let $xy$ be any non-edge and fix any proper edge-coloring of $G_{n,s}+xy$. If both $x,y$ are hubs, their neighborhoods are disjoint sets of size $\ge 2s+2$; picking any $s$ edges at $x$ avoids at most $s$ colors at $y$, leaving $\ge s+2 > s$ edges for a rainbow $D(s)$ centered on $xy$. Otherwise at least one endpoint, say $x$, is cyclic with assigned hub $h$. Then $xh \in E(G_{n,s})$, and adding $xy$ raises $d(x)$ to $s+1$. Take all $s$ edges at $x$ other than $xh$. Their other endpoints include at most one neighbor of $h$ (namely $y$, if $y$ is adjacent to $h$). Removing from $h$ the edge $hx$, at most one common leaf, and at most $s$ colors used on the chosen edges at $x$ still leaves at least $(2s+2) - 1 - 1 - s = s$ valid leaf edges at $h$, forming a rainbow $D(s)$ with center edge $xh$. Finally, $e(G_{n,s}) = \frac{s+1}{2}M = \frac{(s+1)^2}{2s+3}n + O_s(1)$.
+\end{proof}
+
+Before attacking arbitrary graphs in Section~\ref{sec:witness}, we record why the bottleneck lies in linear high-high edge density and isolate a clean clique lemma we will reuse in Section~\ref{sec:witness}. Fix a $D(s)$-saturated graph $G$, let $H = \{v \in V(G) : d(v) > s\}$, and call vertices outside $H$ \emph{low}. Let $k_h = d(h)-s$ be the \emph{excess} of $h \in H$. Call a degree-$s$ vertex $x$ a \emph{pure neighbor} of $h \in H$ if $N(x) \cap H = \{h\}$.
+
+\begin{lemma}[Pure-neighbor clique lemma]\label{lem:pure-clique}
+For any $h \in H$ with $k_h = s+1$ (degree $2s+1$), the pure neighbors of $h$ induce a clique; in particular $h$ has at most $s$ pure neighbors. Likewise, for $k_h = s$ (degree $2s$), the pure neighbors of $h$ induce a clique.
+\end{lemma}
+
+\begin{proof}
+Suppose $x,y$ are nonadjacent pure neighbors of $h$ with $k_h = s+1$. Keep the existing safe proper coloring on all edges incident to $H$, let $Q$ be the set of $2s-1$ colors at $h$ other than $\col(hx), \col(hy)$, and erase all low-low edges incident to $x$ or $y$. We add $xy$ and color $xy$ together with the $(s-1) + (s-1)$ low-low edges at $x,y$ using colors from $Q$ (leaving remaining edges elsewhere undisturbed, or only changing low-low edges at $x,y$):
+\begin{itemize}
+ \item If $x,y$ have a common low neighbor $z$, color $xy$ with $\col(hz)$ if $hz \in E(G)$ and otherwise any color in $Q$. Greedily color the remaining low-low edges at $x,y$ from the remaining $2s-2$ colors in $Q$; each step forbids at most $s-2$ colors at its endpoint, plus $\col(hx)$ or $\col(hy)$, plus at most one color toward the other new center, which leaves $\ge 2s-2 - s = s-2 \ge 1$ colors for $s \ge 3$, while for $s=2$ only $xz,yz$ remain and receive the two remaining colors.
+ \item If $x,y$ have no common low neighbor, pick two low-low edges $xz, yw$, choose one color in $Q$ avoiding $\col(hz), \col(hw)$ (if present) for both $xz,yw$, choose another color in $Q$ for $xy$, and greedily color the remaining low-low edges from $Q$ (each forbids at most $s-1$ used $Q$-colors at its own endpoint plus at most one color at the other low endpoint).
+\end{itemize}
+All old edges between vertices of $H$ keep their original colors, so no old high-high center edge becomes rainbow. In $G+xy$, the only newly qualified centers are $x$ and $y$. The edge $xy$ cannot center a rainbow $D(s)$ since any $D(s)$ on $xy$ has a common neighbor $z$ (if any) excluded at one side and otherwise has at most $2s-1$ distinct colors in $Q$ on its $2s$ leaf edges. For $hx$ (and symmetrically $hy$), $y$ is a common neighbor excluding $hy$, and $x$ uses $s$ colors from $Q$, leaving at most $(2s-1) - s = s-1$ leaf colors at $h$, contradiction. For $k_h = s$, $|Q| = 2s-2$, and we color $xy$ and $s-2$ low-low edges at each of $x,y$ inside $Q$ while giving the last low-low edge at $x$ and at $y$ fresh colors; by the same check, neither $xy$, $hx$, nor $hy$ can center a rainbow $D(s)$.
+\end{proof}
+
+\begin{proposition}[Sparse high-high edge regime]\label{prop:sparse-H}
+Write $q = e(G[H])$. Then $e(G) \ge \frac{(s+1)^2}{2s+3}n - O_s(q+1)$. In particular, when $H$ is independent or $q = o(n)$, the tight leading constant $\frac{(s+1)^2}{2s+3}$ already holds.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Let $U \subseteq H$ be the vertices with a neighbor in $H$. Every $u \in U$ satisfies $d(u) \le 3s$, otherwise picking $s$ leaf edges at an $H$-neighbor $v$ leaves $\ge 3s - s - s = s$ available edges at $u$. Hence $R = N(U)\setminus H$ has size at most $6sq$. Freeze all edges touching $U$ in a safe coloring. Call vertices in $H \setminus U$ of degree $\le 2s+1$ adjacent to $R$ \emph{affected} (at most $s|R|$ vertices), and ignore $R$ plus all neighbors of affected vertices (at most $(1+s(2s+1))|R|$ low vertices).
+
+On the bipartite subgraph between non-affected $H \setminus U$ vertices of degree $\le 2s$ and low vertices outside $R$, the maximum degree is $\le 2s$, so we can properly $2s$-edge-color it using $2s$ fresh colors; assign distinct fresh colors to all remaining unfrozen edges incident to $H\setminus U$ of degree $\ge 2s+1$ and to all unfrozen low-low edges. Any remaining degree-$s$ vertex with no neighbor in $H$ of degree $\ge 2s+1$ has at most $(s+1)2^{2s}$ surviving representatives: otherwise two nonadjacent ones $x,y$ share the same color set among the $2s$ bipartite colors, and adding $xy$ allows greedy coloring of $xy$ and low-low edges at $x,y$ within those $2s$ colors (each forbidding at most $2s-1$ colors), blocking every center edge since any pair of adjacent centers uses colors contained in those $2s$ colors. Assign budget $a(k) = \frac{2s+3}{s+2}k - 1$ to each $h \in H \setminus (U \cup \text{affected})$: vertices of degree $\ge 2s+2$ pay $1$ to each neighbor, degree-$2s+1$ vertices pay $1$ to pure neighbors ($\le s$ by Lemma~\ref{lem:pure-clique}) and $\frac{s+1}{s+2}$ to others, and smaller $h$ split $a(k)$ equally ($\ge \frac{s+1}{s+2}$ per neighbor). Every surviving degree-$s$ vertex receives $\ge 1$, giving $n - |H| - O_s(q+1) \le \frac{2s+3}{s+2}W - |H|$, where $W = \sum_{h\in H} k_h$, and $2e(G) = sn + W - O_s(1)$ yields the bound.
+\end{proof}
+
+\section{Witness marking, complement colorings, and deferred coloring}\label{sec:witness}
+
+To drop the $q = o(n)$ assumption, fix any $D(s)$-saturated graph $G$ and write $H = \{h : d(h) > s\}$, $k_h = d(h)-s$, $b_h = |N(h)\cap H|$, and $m_h = d(h) - b_h$. Vertices of excess $k = i$ are called \emph{Type-$i$} vertices; vertices outside $H$ are \emph{low}.
+
+\subsection{Monochromatic witnesses and weights}
+
+Fix a safe proper edge-coloring $c$ of $G$. For every edge $hu \in E(G[H])$, if $h$ and $u$ share $a$ common neighbors and $s + k_u - 1 - a \ge s$ after excluding common neighbors and $hu$, then among the remaining edges at $u$ at least $k_u - a$ share colors with the remaining $s + k_h - 1 - a$ edges at $h$ (otherwise a rainbow $D(s)$ on center edge $hu$ would occur). We construct a \emph{witness selection} as follows:
+\begin{itemize}
+ \item For every pair $h, u \in H$ with $hu \in E(G)$, record for each ordered center edge a chosen set of monochromatic edge pairs (one edge at each endpoint, possibly high-high edges), taking the empty set if excluding common neighbors already leaves fewer than $s$ edges on either side.
+ \item Specifically, if $k_h = 1$ and $k_u \ge 1$ (if both have excess $1$, treat the undirected edge $hu$ once): after excluding common neighbors of $h,u$ and the edge $hu$, if $\ge s$ edges remain on both sides, fix $k_u - a$ monochromatic pairs between the two remaining neighborhoods (at most $s$ pairs since $h$ has only $s$ other edges); mark in this selection every low edge used at an excess-$1$ endpoint. Thus for any Type-1 vertex $h$, the number $t_h$ of marked low edges satisfies $t_h \le \sum_{u \in N(h)\cap H} \min(k_u, s)$.
+ \item If both endpoints have excess $\ge 2$, we keep all monochromatic pairs outside common neighbors (or at least $k_h + k_u - 1$ pairs when at least that many exist); preserving all monochromatic pairs preserves the conflict, while keeping $k_h + k_u - 1$ pairs forces the union of available colors at the two centers to have size at most $2s - 1$, again preventing any rainbow $D(s)$.
+\end{itemize}
+In particular, as long as we preserve the colors of all high-high edges, all marked low edges of Type-1 vertices, and all fixed (non-adjustable) edges of excess $\ge 2$ vertices, \emph{no edge of $G[H]$ can become the center edge of a rainbow $D(s)$ under any recoloring of the remaining edges}.
+
+Among all safe proper colorings $c$ of $G$ and valid witness selections, choose one that:
+\begin{enumerate}
+ \item minimizes the number of Type-1 vertices $h$ having $F_h := m_h - t_h = 0$ (no unmarked low edges), and
+ \item subject to (1), minimizes the number of Type-1 vertices $h$ having $F_h = 1$ (exactly one unmarked low edge).
+\end{enumerate}
+
+We assign integer \emph{recoloring weights} $w(xh)$ to edges $xh$ between a low vertex $x$ and $h \in H$:
+\begin{itemize}
+ \item For $k_h = 1$: if $F_h = 0$, every low edge at $h$ has weight $2$; if $F_h = 1$, its unique unmarked low edge has weight $2$ and its $t_h$ marked low edges have weight $1$; if $F_h \ge 2$, unmarked low edges at $h$ have weight $0$ (called \emph{empty-slot edges}) and marked low edges have weight $1$.
+ \item For $k_h \ge 2$: default weight is $\min(k_h + 1, s + 1)$ (\emph{fixed edges}). In specific regimes ($2 \le k_h \le s$), a vertex $h$ may designate at least two \emph{adjustable edges} among its low edges, lowering their weight to $k_h$, provided any recoloring of those adjustable edges preserves all monochromatic witness pairs blocking edges of $E(G[H])$ incident to $h$.
+\end{itemize}
+Notice that when $h$ ($2 \le k_h \le s$) has only Type-1 high neighbors, preserving its witness pairs at $h$ simply requires avoiding the colors of its own incident witnesses on $E(G[H])$. When $h$ has a neighbor $u$ of excess $\ge 2$, preserving all monochromatic pairs outside $hu$ (or $k_h+k_u-1$ pairs) suffices; whenever $h$ has at least two adjustable edges avoiding all such witness edges at $h$, those edges may be safely recolored as described below.
+
+\subsection{Complementing rule and Deferred Coloring Lemma}
+
+Let $P(x) = \sum_{h \in N(x)\cap H} w(xh)$ denote the weight sum incident to a degree-$s$ low vertex $x$.
+
+\begin{lemma}[Complementing rule and isolation]\label{lem:complement}
+Suppose $x$ is a degree-$s$ vertex and $xy$ is added. For any $h \in N(x) \cap H$, if at least $k_h$ colors appear on both $E(x) \setminus \{xh\}$ and $E(h) \setminus \{xh\}$, then $xh$ cannot center a rainbow $D(s)$ in $G+xy$. Furthermore, after coloring all high-low edges at $x$, if some $h \in N(x)\cap H$ still lacks its required color matches, then $h$ has at most $k_h$ colors already appearing at $x$ (including $\col(xh)$), so at least $s$ colors of $h$ remain available at $x$. When coloring an uncolored low-low edge $xz$, $z$ forbids at most $s-1$ colors, so at least one of those $s$ colors can be assigned to $xz$, reducing the total color-match deficit at $x$ by at least $1$ without losing any already-satisfied neighbor.
+\end{lemma}
+
+\begin{theorem}[Deferred Coloring Lemma]\label{thm:deferred}
+Under the Type-1 weights above, exclude all degree-$s$ vertices whose $s$ incident edges all have weight $1$. Then outside at most $O_s(1)$ exceptions, every remaining degree-$s$ vertex $x$ satisfies $P(x) \ge s + 1$.
+
+Moreover, the same $O_s(1)$-exception bound holds for the \emph{minus-$1$ variant}: for a fixed neighbor $h$ with $2 \le k_h \le s$ and fixed edge $xh$ where $x,h$ share a common neighbor, one may exclude an edge toward a common neighbor from $h$'s match requirement and reduce both $h$'s required matches and the weight $w(xh)$ by $1$ (applied only when $x$ still retains at least one empty-slot edge).
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that arbitrarily many qualifying degree-$s$ vertices satisfy $P(x) \le s$. Partition them into classes according to whether they touch an adjustable edge, whether they have empty-slot edges, and (if using the minus-$1$ variant) that type. Delete all vertices of degree $> 2s$ from $G$ to obtain $J$; every candidate $x$ and all its neighbors lie in $J$, since any edge from $k_h > s$ has weight $s+1 > s$. If any class has more than $B_s = \sum_{i=0}^4 (2s)^i$ vertices, we find two nonadjacent vertices $x, y$ of the same class at distance $> 4$ in $J$ (hence with disjoint radius-$2$ balls in $J$). Erase all empty-slot edges and old low-low edges at $x$ and $y$ (equivalently, erase all empty-slot and old low-low edges across the graph that are untouched outside the two balls, recoloring any leftover edges with fresh colors at the end). Treat every erased edge at $x,y$ as an empty slot, and write $r = |N(x)\cap H|$.
+
+\textbf{Case 1: $x,y$ touch adjustable edges.} Give $xy$ a fresh color. Recolor the adjustable edges $xh_1, \dots, xh_f$ with pairwise distinct fresh colors $c_1, \dots, c_f$ different from $\col(xy)$. At each $h_i$, pick another adjustable edge $h_i z_i$ (using an unused low vertex $z_i \notin \{x,y\}$) and give it color $c_{i+1}$ (indices modulo $f$) if $f \ge 2$, or $\col(xy)$ if $f = 1$. Even if several $z_i$ coincide, the resulting coloring is proper because all $c_i$ and $\col(xy)$ are fresh and distinct. Do the same at $y$, sharing $c_1$ on the first adjustable edges and choosing remaining fresh colors independently. Thus $xy$ cannot center a rainbow $D(s)$, every adjustable neighbor already has one color match, and for each non-empty-slot high neighbor $v$ we require $k_v$ matches if fixed ($k_v - 1$ for weight-$2$ Type-1, already $1$ for fixed weight-$k_h+1$, or $k_v-1$ if adjustable). The total remaining match deficit at $x$ is at most $P(x) - (\text{number of non-empty-slot } h \in N(x)\cap H)$, which is at most the number of remaining empty slots at $x$ (including old low-low edges and empty-slot high-low edges).
+
+\textbf{Case 2: $x,y$ touch no adjustable edges.} Since all-$1$ vertices are excluded and $P(x) \le s$, $x$ has at least one empty slot, and likewise for $y$. Pre-colored edges at each of $x,y$ number at most $s-1$. If the pre-colored color sets at $x$ and $y$ intersect, give $xy$ a fresh color and complete all slots via Lemma~\ref{lem:complement}. Otherwise, if $x$ has an unsatisfied non-empty-slot high neighbor $h$, pick a color of $h$ unused at $x$ and assign it to $xy$; this works unless it is already used at $y$, yet $h$ offers at least $s$ choices while $y$ has at most $\lfloor s/2 \rfloor$ pre-colored edges (every fixed edge has weight $\ge 2$). If $x$ has zero deficit initially, then $r \le \lfloor s/2 \rfloor$, so $x$ has at least one surplus empty slot beyond deficits; assign a fresh color to $xy$, finish $y$'s slots via Lemma~\ref{lem:complement}, and fill all but the last empty slot $xz$ at $x$. If the color sets of $x$ and $y$ outside $xy$ still do not meet, pick one of the $\ge s$ colors at $y$ allowed at $z$ (at most $s-1$ forbidden at $z$) for $xz$; otherwise give $xz$ a fresh color. In all cases $xy$ is blocked.
+
+Finally, for every empty-slot or weight-$1$ neighbor $v$ at $x$ or $y$ not yet matched, inspect whether $x$ (resp.\ $y$) already matches $v$; only if not, take another unmarked low edge $vz$ at $v$ (guaranteed to exist since $F_v \ge 1$ and weight-$1$ implies $F_v = 1$ with an unmarked low edge, while empty-slot implies $F_v \ge 2$), erase $vz$ if needed, and assign to $vz$ one of the $s$ colors used at $x$ outside $xv$ (none appear at $v$, and $z$ forbids at most $s-1$). Doing this sequentially for each unmatched weight-$0$ or weight-$1$ neighbor (even if several share $z$) leaves the pre-colored colors at the opposite endpoint $y$ untouched, and the minus-$1$ variant preserves $\ge s$ color choices when deficit and candidate colors both drop by $1$. Coloring any remaining uncolored empty edges with distinct fresh colors gives a safe proper coloring of $G+xy$, contradicting saturation.
+\end{proof}
+
+By the same proof as Lemma~\ref{lem:pure-clique} (keeping the existing safe coloring on $H$ fixed and using $Q$ only on $xy$ and the low-low edges of $x,y$), even when $H$ is not independent, every $k_h = s+1$ vertex has at most $s$ pure neighbors and every $k_h = s$ vertex has its pure neighbors inducing a clique.
+
+\section{Tight lower bound for $s \ge 8$}\label{sec:large-s}
+
+Throughout this section fix $s \ge 8$, and set $\epsilon = \frac{1}{s+2}$ and $\alpha = 1 - \epsilon$. Define the vertex budget function
+\[
+ B(k) = (2s + 1 + \epsilon)k - (s+1) = (s+1)\left(\frac{2s+3}{s+2}k - 1\right).
+\]
+Along every high-high edge from a vertex of excess $k \ge 2$ to a Type-1 vertex, pre-transfer $\min(k, s)$ units to the Type-1 vertex (later partially refunded). Note that we distinguish integer \emph{recoloring weights} (used in Theorem~\ref{thm:deferred}) from fractional \emph{budget payments}.
+
+\subsection{Type-1 accounting, witness swapping, and refunds}
+
+Fix a Type-1 vertex $u$ ($k_u = 1$, $b_u + m_u = s+1$). Let $d_u$ be the number of its high neighbors of excess $\ge 2$, let $T_u = \sum_{v \in N(u)\cap H} (\min(k_v, s) - 1)$ be the excess incoming transfer above $1$ per high neighbor, and set $D_u = b_u + T_u - t_u \ge 0$. After receiving transfers, $u$ holds $s + \epsilon + T_u + d_u$. Pay $\alpha, 8/5, 2$ respectively to edges of weight $0, 1, 2$ at $u$.
+
+Each edge $ug$ to another Type-1 vertex $g$ that is used as a witness at the $u$-end is called an \emph{account slot} at $u$. Because $b_u + T_u$ witness positions exist and $t_u$ of them mark distinct low edges at $u$, there are at most $D_u$ account slots at $u$ (and at most $b_u - d_u$ such Type-1 edges). Each account slot pays $2/5$ to its opposite Type-1 endpoint. Subtracting these outgoing payments (before adding incoming account-slot payments from neighbors), $u$'s remaining balance is at least:
+\[
+ \begin{cases}
+  0.6 D_u + d_u - 1 + \epsilon & \text{if } F_u = 0, \\
+  0.6 D_u + d_u - 2 + \epsilon + 0.4\,t_u & \text{if } F_u = 1, \\
+  (0.6 - \epsilon) D_u + d_u + (0.4 - 2\epsilon)\,t_u & \text{if } F_u \ge 2,
+ \end{cases}
+\]
+where the last line uses $F_u = s + 1 - b_u - t_u$ and $b_u \le D_u + t_u$. When $F_u = 1$, we have $D_u \ge s - 2t_u$, so unless $s=8, t_u=4, D_u=0, d_u=0$ (which implies $b_u=4, T_u=0$), the balance is already at least $d_u$.
+
+\begin{lemma}[Witness-swap lemma]\label{lem:swap}
+Let $u$ be a Type-1 vertex with $F_u \le 1$, and let $ug$ join $u$ to another Type-1 vertex $g$ such that $ug$ is not used by any witness at either $u$ or $g$. Suppose the witness for $ug$ uses an exclusive low edge $e$ at $u$ (not shared by any other witness at $u$) and $t_u \ge 2$ (equivalently $m_u \ge 2 + F_u$; for $F_u=0$ in Section~\ref{sec:large-s}, $b_u \le (s+1+1)/2$ implies $m_u \ge 4$). Then $g$ cannot also avoid using $ug$ unless we contradict minimality of $(|\{F=0\}|, |\{F=1\}|)$. In fact, $ug$ must be used as a witness at the $g$-end, supplying $2/5$ to $u$.
+\end{lemma}
+
+\begin{proof}
+Suppose $ug$ is unused at both ends. Consider the remaining $t_u - 1 \ge 1$ marked low edges at $u$ besides $e$. If some such marked low edge $e'$ has a color $c(e')$ not appearing at $g$, recolor $e'$ with a fresh color, move $c(e')$ onto $ug$, and replace $e'$ by $ug$ in every witness at $u$ that used $e'$. Notice that this keeps every witness valid: for any high neighbor $v$ of $u$, $u$ has only $s$ edges besides $uv$, so even if $g$ is a common neighbor of $u$ and $v$, $ug$ must still be used on the $u$-side unless $g$ is already chosen as a leaf of $v$ (while if $v$ is Type-$1$ and shares common neighbor $g$, no witness was chosen for $uv$ in the first place). Thus shifting $c(e')$ onto $ug$ frees $e'$ and reduces $t_u$ by $1$.
+
+Otherwise, every such color $c(e')$ appears at $g$. If any such color appears at $g$ on a marked low edge or high-high edge, switch the witness for $ug$ to that color, freeing $e$ at $u$ without marking any new low edge at $g$. Otherwise it appears at $g$ only on an unmarked low edge $e''$ at $g$; recoloring $e''$ with a fresh color frees $c(e')$ at $g$, allowing us to recolor $e'$ at $u$ with a fresh color and move $c(e')$ onto $ug$ (for $F_u=0, m_u \ge 4$, at least three candidate colors exist at $u$, so we may pick one avoiding any single unmarked low edge at $g$ directly). In every outcome, either $u$ moves from $F_u=0$ to $F_u \ge 1$ or from $F_u=1$ to $F_u \ge 2$ without increasing $|\{F=0\}|$, contradicting minimality.
+\end{proof}
+
+Applying Lemma~\ref{lem:swap}:
+\begin{itemize}
+ \item For $s=8, F_u=1, t_u=4, D_u=0, d_u=0$, $u$ has $b_u=4$ Type-1 neighbors, all four edges $ug$ use exclusive low edges at $u$ and none are used at $u$, so all four pay $2/5$ from $g$ to $u$, covering the $-0.4+\epsilon$ deficit.
+ \item For $F_u=0, d_u=0, D_u \le 1$, at most $2D_u$ Type-1 neighbors have witnesses not using exclusive low edges at $u$, and at most $D_u$ edges are account slots at $u$. Since $b_u = (s+1+D_u)/2$ and $m_u \ge 4$, Lemma~\ref{lem:swap} guarantees at least $b_u - 3D_u$ incoming account slots from Type-1 neighbors, covering $1 - 0.6 D_u - \epsilon$.
+\end{itemize}
+
+Next specify refunds from Type-1 vertices to neighbors of excess $\ge 2$:
+\begin{itemize}
+ \item Refund $\epsilon$ to each neighbor of excess $s$; refund $\rho$ to each neighbor of excess $2$, where $\rho = 0.6$ for $s=8$ and $\rho = 1/4$ for $s \ge 9$.
+ \item Refund $1.2 + \epsilon$ to each neighbor of excess $s-2$, except in the \emph{special exception} $(F_u = 0, b_u = 2, d_u = 1$ with one neighbor $h$ of excess $s-2$ and one Type-1 neighbor $g)$, where $u$ refunds only $0.4 + \epsilon$ to $h$.
+\end{itemize}
+
+Let us verify all refunds when $d_u \ge 1$:
+\begin{enumerate}
+ \item If $F_u \ge 1$ and $u$ has $r \ge 1$ neighbors of excess $s-2$, then $D_u + t_u \ge r(s-2)$, so the base balance in the $F_u \ge 1$ lines is at least $d_u + 0.3r$, enough for all refunds. If $r=0$, $d_u$ suffices since $\epsilon + \rho < 1$.
+ \item If $F_u = 0$ and $u$ has $r \ge 2$ neighbors of excess $s-2$, then $D_u \ge r(s-3) + 2b_u - s - 1 \ge r(s-1) - s - 1$, giving $0.6 D_u - 1 \ge 0.3r$. If $r=1$ (excluding the special exception $(b_u=2, d_u=1)$), $D_u \ge 2b_u - 4 + d_u - 1$: for $b_u \ge 3$ the balance is $\ge d_u + 0.2 + \epsilon$, for $b_u=2, d_u=2$ there are no Type-1 neighbors so no account slots ($0$ outgoing), giving $\ge D_u + 1 + \epsilon \ge 2 + \epsilon$; $b_u=1$ cannot have $F_u=0$.
+ \item If $F_u = 0$ and $r = 0$, then $d_u \ge 3$ or $(d_u=2, D_u \ge 1)$ suffices directly; for $(d_u=2, D_u=0)$, when $s=8$ we cannot have both excess $2$ ($2b_u + T_u = s+1 = 9$ is odd), so refunds total $\le 0.6 + \epsilon < 1$. For $d_u=1$ with $D_u=0$ and unique high neighbor of excess $2$, $b_u = s/2$ and Lemma~\ref{lem:swap} gives $0.4(b_u-1)$ incoming account-slot payments, covering $1 + \rho$.
+ \item Finally, in the special exception ($F_u=0, b_u=2, d_u=1$ with $h$ of excess $s-2$ and Type-1 neighbor $g$), $D_u = 0$, every witness at $u$ uses a distinct low edge, $uh$ has no common neighbor, and $ug$ uses an exclusive low edge at $u$. By Lemma~\ref{lem:swap}, $ug$ is used at $g$, returning $0.4$ to $u$; together with $u$'s $\epsilon$, $u$ refunds $0.4 + \epsilon$ to $h$. Moreover, \emph{$hu$ must be used at the $h$-end by some other witness of $h$}: otherwise let $c$ be the color of $ug$'s exclusive low edge at $u$; if $c$ appears at $h$ (not in $uh$'s witness since $c$ is exclusive at $u$), we swap $c$ into $uh$'s witness replacing an old pair and freeing a low edge at $u$, whereas if $c$ does not appear at $h$, we recolor that low edge at $u$ with a fresh color and move $c$ to $uh$ as the witness for $ug$—both reduce $|\{F=0\}|$. (We only invoke this property when all high neighbors of $h$ are Type-1, so replacing witnesses at $h$ affects no other Type-1 vertices.)
+\end{enumerate}
+
+\subsection{Payments by high vertices of excess $k \ge 2$ and two local recolorings}
+
+Low vertices of degree $< s$ require zero payment, and each $h \in H$ pays only degree-$s$ neighbors. Unless noted, $h$ pays according to its integer weights. For $k_h = 2$ with $b_h \le 4$ and all high neighbors having excess $\le 2$, designate all low edges not used as witnesses at $h$ as adjustable whenever at least two such edges exist (if $h$ has $\ell$ Type-2 neighbors, at least $s+2 - 3b_h - \ell$ such low edges remain; choosing Type-2 witnesses after Type-1 witness selection preserves Section~\ref{sec:witness} minimality).
+
+\begin{itemize}
+ \item \textbf{$2 \le k \le s-2$.} Paying default fixed weight $k+1$ and pre-transferring $k$ to Type-1 neighbors leaves base remainder
+ \[
+  R = B(k) - (k+1)(s+k-b_h) - k b_h = (k-2)s - k^2 - 1 + \epsilon k + b_h,
+ \]
+ plus $k$ saved on every non-Type-1 high edge.
+ \begin{itemize}
+  \item For $k=2$: if $h$ has a neighbor of excess $\ge 3$, extract $2$ from one such neighbor (each provider retains $\ge 3$ on high-high edges). Each Type-1 edge gives $1 + \rho$ (including $1$ inside $R$), and non-Type-1 high edges give $\ge 3$. Thus an excess-$\ge 3$ neighbor yields $\ge 5 > 5-2\epsilon$. Otherwise $b_h \ge 4$ or $(b_h=3, s=8)$ covers $5 - 2\epsilon$; $(b_h=3, s\ge 9)$ with all Type-1 leaves $\ge 2$ adjustable edges, and with a Type-2 neighbor needs no drop; $b_h \le 2$ with $b_h + 2\ell < 5$ leaves $\ge s+2 - 3b_h - \ell \ge 2$ adjustable edges.
+  \item For $3 \le k \le s-3$: concavity in $k$ gives $R \ge s - 10 + 3\epsilon + b_h$. If negative, $b_h \le 1$; if the high neighbor (if any) is Type-1, at least $s-1$ low edges are adjustable, and otherwise the extra $k \ge 3$ minus at most $2$ transferred suffices.
+  \item For $k = s-2$: $R = b_h - 4 - 4\epsilon$. Any non-Type-1 high neighbor gives $s-2 - 2 \ge 4$ extra; $b_h \le 1$ with all Type-1 gives $\ge s-1$ adjustable low edges; $b_h \ge 3$ gives refunds $\ge (0.4+\epsilon)b_h$, sufficient; $b_h = 2$ with neither neighbor a special exception gives $2.4 + 2\epsilon \ge 2 + 4\epsilon$. The remaining special cases for $k_h=s-2, b_h=2$ are handled in Lemma~\ref{lem:two-recolor}.
+ \end{itemize}
+ \item \textbf{$k = s-1$.} If $b_h = 0$, all edges are adjustable and paying $s-1$ leaves $s-3+\epsilon(s-1) > 0$. If $b_h \ge 1$, pay $s - 3/5$ on each low edge: any degree-$s$ neighbor whose remaining edges all have weight $0$ is excluded by Theorem~\ref{thm:deferred}, so it receives at least $8/5$ elsewhere. The remainder is $\ge -(s+2) + \epsilon(s-1) + b_h + \frac{3}{5}(2s-1-b_h) > 0$.
+ \item \textbf{$k = s+1$ and $k \ge s+2$.} For $k = s+1$, pay $s+1$ to pure neighbors ($\le s$ by Lemma~\ref{lem:pure-clique}) and $s+1-\alpha$ to other degree-$s$ neighbors (each receives $\ge \alpha$ elsewhere). Saving $\ge \alpha(s+1)$ suffices for the $s$ transfers on high-high edges. For $k \ge s+2$, pay $s+1$ directly; the remainder $(s+\epsilon)k - (s+1)^2 + b_h \ge b_h$ covers all transfers and any $2$-unit subsidy.
+ \item \textbf{$k = s$.} Call a degree-$s$ neighbor $x$ of $h$ a \emph{weak neighbor} if all other edges at $x$ are low-low or empty-slot edges. Pay $s+1$ to weak neighbors and $s - 3/5$ to all other degree-$s$ neighbors (which receive $\ge 8/5$ elsewhere). By Lemma~\ref{lem:two-recolor} below, outside $O_s(1)$ global exceptions, $h$ has at most one weak neighbor. Since $B(s) = 2s^2 - 2\epsilon$, if $b_h \ge 2s-3$ we check Type-1 ($\epsilon$ refund) and non-Type-1 ($\ge s-2$ saved) edges; if $b_h \le 2s-4$ then $m_h \ge 4$ saves $\frac{3}{5}(m_h-1) - 1 \ge 4/5$, while $m_h \le 3$ means $b_h \ge 2s-3$, saving $\ge (2s-3)\epsilon > 1+2\epsilon$.
+\end{itemize}
+Whenever a degree-$s$ vertex receives two payments from hubs of excess $\ge s-1$, their sum exceeds $s+1$; all-weight-$1$ vertices receive $\ge 8s/5 > s+1$.
+
+\begin{lemma}[Weak neighbors and $k_h=s-2, b_h=2$ exceptions]\label{lem:two-recolor}
+Outside $O_s(1)$ global exceptions:
+\begin{enumerate}
+ \item[(a)] Every hub $h$ with $k_h = s$ has at most one weak neighbor.
+ \item[(b)] Every hub $h$ with $k_h = s-2$, $b_h = 2$ (both Type-1 neighbors, $j \in \{1,2\}$ of them special exceptions) meets its budget $B(s-2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} If a weak neighbor $x$ of $h$ shares a common neighbor with $h$, the minus-$1$ variant of Theorem~\ref{thm:deferred} excludes it up to $O_s(1)$ exceptions. Remaining weak neighbors of $h$ are pairwise nonadjacent (otherwise add $xy$ with one of the $2s-2$ colors at $h$ outside $\{hx,hy\}$, fill $s-2$ empty slots on each side from those colors avoiding shared empty-slot hubs as below). Suppose $h$ has two nonadjacent weak neighbors $x, y$. Add $xy$ and assign it one of the colors at $h$ outside $\{hx,hy\}$. Let the sets of opposite endpoints of the empty slots at $x$ and $y$ both have size $s-1$. If their intersection has size $\le s-3$, pair the common hubs first; if size $s-2$, skip the same common hub on both sides; if size $s-1$, skip two distinct common hubs. Thus the $s-2$ chosen empty slots on each side overlap in at most $s-3$ hubs. Color the shared empty slots first (using $h$-colors outside $\{hx,hy\}$; at least $s+1$ remain at each shared hub), then the unshared empty slots (at least $s$ choices), giving the two skipped empty slots distinct fresh colors. Any common empty-slot hub already has the other new center as a common neighbor with $x$ or $y$, so no match is needed there; all remaining empty slots are completed by Theorem~\ref{thm:deferred}. Now $xy$ has common neighbor $h$ and $s-1$ matches along both $hx$ and $hy$, contradiction.
+
+\textbf{(b)} In $h$ there are $m_h = 2s-4$ low edges, while its two Type-1 witnesses use at most $2(s-2)$ positions, leaving at least $j$ unused low edges $hz$ (since the $j$ special exceptions must use their high-high edges at $h$). We must save $2 + 4\epsilon - (0.4+\epsilon)j - (1.2+\epsilon)(2-j) \le 0.8 + 2\epsilon$ (for $j=1$) or $1.6 + 2\epsilon$ (for $j=2$). At any degree-$s$ neighbor $x$ of $h$, if other incoming payments total $\ge 3.2$, $h$ can underpay $x$ by $1.2$ (if another hub also underpays $x$ by $1.2$, $x$ still gets $\ge s+1$ for $s \ge 8$; in fact $2(s-1.2)$ exceeds $s+1$ for $s \ge 4$); if they total $\ge 3$, $h$ can underpay by $1$. If $h$ can underpay $1.2$ on $j$ such unused low neighbors $z$, we are done.
+
+Otherwise fix an unused low neighbor $z$ where other payments total $< 3.2$; hence outside $hz$, low-low edges, and empty slots, $z$ has at most one non-empty-slot high-low edge (each pays $\ge 1.6$). We show that except for $O_s(1)$ global exceptions, $h$ can underpay at least $1$ on every other low neighbor $x \ne z$ of $h$. Consider $x \ne z$ where other payments total $< 3$. By Theorem~\ref{thm:deferred}, $x$ needs integer weight $\ge 2$ outside $xh$, so $x$ has exactly one weight-$2$ edge $xu$ (either Type-1 or adjustable Type-2) and all other edges at $x$ are low-low or empty slots. By the minus-$1$ variant of Theorem~\ref{thm:deferred}, $x$ has no common neighbor with $h$ (so $xz \notin E(G)$). Selecting two distant same-type vertices $x,y$ in $G - \{v : d(v) > 2s\}$ (ball radius $4$) isolates their modifications up to $O_s(1)$ exceptions. Erase all empty slots, low-low edges at $x,y$, and $hz$ (leaving $\le 1$ color at $z$):
+\begin{itemize}
+ \item If $xu$ is an adjustable Type-2 edge, give $xu$ a fresh color, give another adjustable edge at $u$ the color of $xy$, and give $hz$ the color of $xu$. Both $h$ and $u$ gain one match, and $x$'s remaining deficits fit in the remaining $s-2$ empty slots.
+ \item If $u$ is Type-1 ($xu$ has weight $2$, so $u$ has no empty-slot edges), let $c = \col(xu)$. If $c$ already appears at $h$ or is allowed at $z$ (assign it to $hz$), $h$ gains one match; if $\col(hx)$ appears at $u$, $u$ gains one match. Otherwise $z$ forbids $c$. None of the $s$ colors at $u$ outside $xu$ appear at $x$, and all are allowed at $z$. Pick any empty slot at $x$ (whose other endpoint forbids $\le s-1$ colors) and assign one of those $s$ colors to it; if $h$ lacks that color, assign it to $hz$ as well, satisfying both $h$ and $u$ once. Assign a fresh color to $hz$ if still uncolored.
+\end{itemize}
+With at least one match saved and at most $3$ pre-colored colors at $x$, Case 2 of Theorem~\ref{thm:deferred} completes the coloring of $G+xy$ while preserving all old high-high witnesses, a contradiction. Thus $h$ saves $\ge 1$ on $m_h - 1 \ge 2s-5 \ge 11$ neighbors, more than enough.
+\end{proof}
+
+Summing over all $h \in H$, since low vertices of degree $< s$ induce a clique (no new center possible when adding a non-edge between two vertices of degree $< s$), there are $\ell \le s$ such vertices with total deficit $L = \sum_{d<s} (s-d(v)) \le \ell(s+1-\ell) \le \lfloor (s+1)^2/4 \rfloor$. Letting $W = \sum_{h\in H} k_h$, we obtain
+\[
+ (s+1)(n - |H| - O_s(1)) \le \sum_{h\in H} B(k_h) = \left(2s+1+\frac{1}{s+2}\right)W - (s+1)|H|.
+\]
+Cancel $-(s+1)|H|$ and substitute $W = 2e(G) - sn + L$ (since $2e(G) = sn + W - L$) to get $(2s+3)e(G) \ge (s+1)^2 n - O_s(1)$, proving Theorem~\ref{thm:main} for all $s \ge 8$.
+
+\section{Small parameters $3 \le s \le 7$}\label{sec:small-s}
+
+For $3 \le s \le 7$, we retain the witness selection, minimization order, and Deferred Coloring Lemma from Section~\ref{sec:witness}, adjusting only the fractional payment rates and small-excess local arguments.
+
+\subsection{Exact rational budget certificates for Type-1 vertices}
+
+Let a Type-1 vertex pay $p$ on weight-$1$ edges, $2$ on weight-$2$ edges, and $\alpha = 1 - \frac{1}{s+2}$ on weight-$0$ edges; pay $r$ per outgoing account slot; and refund according to the vector $R = (R_2, \dots, R_s)$ for high neighbors of excess $2, \dots, s$ (cap $>s$ neighbors at $R_s$, only strengthening the check), with special exception $R_{s-2} \mapsto r + \epsilon$ when $s \ge 4$, $F=0$, and $a = (1, s-2)$. Notice first that Lemma~\ref{lem:swap} works identically whenever $F_u \le 1$ and $t_u \ge 2$: if the color of another marked low edge at $u$ appears at $g$ only on a single unmarked low edge, recoloring that unmarked edge at $g$ frees its color; if it appears on a marked low edge or high-high edge at $g$, changing $ug$'s witness does not increase marked low edges at $g$. Thus $t_u \ge 2$ suffices without requiring three candidate colors.
+
+For each nondecreasing sequence $1 \le a_1 \le \dots \le a_b \le s$ ($0 \le b \le s+1$) of capped neighbor excesses and each $0 \le t \le \min(m, b+T)$ (where $m = s+1-b$, $d = \#\{i : a_i > 1\}$, $T = \sum (a_i - 1)$, $F = m-t$, $D = b+T-t$, $O = \min(b-d, D)$), the guaranteed minimum incoming account slots is $I = \max(0, b-d-c_D D)$ when $F \le 1, t \ge 2$ (and $0$ otherwise), where $c_D = 3$ for $s=6,7$ and $c_D = 2$ for $s=3,4,5$. Indeed, if $u$ actually uses $o$ account slots, at least $o$ witness positions go to high-high edges, each causing at most one witness not to use an exclusive low edge, while the remaining $D-o$ surplus positions affect at most $2(D-o)$ witnesses; adding the $o$ outgoing slots loses at most $2D$ slots (valid for $s=3,4,5$). Table~\ref{tab:certs} records the exact parameters and all negative balances $B_{\mathrm{rem}} = s + \epsilon + d + T + r(I-O) - L - A < 0$ (where $L = 2m$ if $F=0$, $pt+2$ if $F=1$, $pt+F\alpha$ if $F\ge 2$, and $A = \sum R_{a_i}$).
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccccp{4.6cm}}
+\toprule
+$s$ & $p$ & $r$ & $c_D$ & Refund vector $(R_2,\dots,R_s)$ & Profiles & Negative $(a, F, B_{\mathrm{rem}})$ \\
+\midrule
+$3$ & $6/5$ & $2/5$ & $2$ & $(4/5,\, 3/5)$ & $63$ & $((1,1),1,-2/5),\ ((1,1),0,-4/5)$, $((3),0,-2/5)$ \\
+$4$ & $4/3$ & $5/12$ & $2$ & $(13/12,\, 3/4,\, 1/6)$ & $240$ & None \\
+$5$ & $3/2$ & $3/10$ & $2$ & $(0.57,\, 1.1,\, 0.55,\, 1/7)$ & $905$ & None \\
+$6$ & $1.56$ & $0.375$ & $3$ & $(0.75,\, 0.82,\, 1.25,\, 0.25,\, 1/8)$ & $3402$ & $((1,1,3),0,-0.07)$, $((2,3),0,-0.445)$ \\
+$7$ & $1.575$ & $0.38$ & $3$ & $(0.6,\, 0.34,\, 0.28,\, 1.23,\, 0.02,\, 1/9)$ & $12825$ & None \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational Type-1 budget certificates for $3 \le s \le 7$ (verified in \texttt{verify\_small\_s\_budgets.py}). For $s=3$, $I$ is set to $0$ globally.}
+\label{tab:certs}
+\end{table}
+
+\subsection{Completing $s = 6, 7$}
+
+For $s=6$, both negative profiles $((2,3),0)$ and $((1,1,3),0)$ resolve upon changing the refund to their excess-$3$ neighbor $h$ from $0.82$ to $0.375$ (the second only when the single available account slot actually pays out). In both situations, $hu$ must be used at the $h$-end: in $(2,3)$ all positions go to exclusive low edges, and in $(1,1,3)$ one goes to a Type-1 neighbor and four to distinct low edges, so $hu$ is unused at $u$, has no common neighbor, and uses an exclusive low edge whose color cannot be moved onto $hu$ without contradicting $|\{F=0\}|$-minimality (applied only when $h$ has all Type-1 neighbors). For $k \ge 2$:
+\begin{itemize}
+ \item $k=2$: if $b_h=1$ with an excess-$\in[3, s-2]$ neighbor, both sides need $\le s-1$ pairs and $\ge 2$ adjustable edges exist; larger neighbor excess subsidizes $2$. If $b_h \ge 2$ has an excess-$\ge 3$ neighbor, $0.2$ subsidy suffices ($2+2+0.59+0.2 \ge 5-2\epsilon$). If all high neighbors have excess $\le 2$, $b_h \ge 3$ gives $\ge 1.59$ per edge ($1.6$ for $s=7$); for $b_h=2$ with Type-2 neighbors, $s=6$ gets $3+1.75=4.75$ and $s=7$ with one Type-2 neighbor retains $\ge 2$ adjustable edges; all-Type-1 leaves $\ge s-4 \ge 2$ adjustable edges, and $b_h \le 1$ leaves $\ge s+2-4b_h \ge 2$.
+ \item $3 \le k \le s-3$: $b_h=0$ or a single Type-1 neighbor uses adjustable edges; any non-Type-1 neighbor gives $R + k - 0.2 \ge 0$ (no $0.2$ needed for $s=6, k=3, b_h=1$). For all Type-1 with $b_h \ge 2$: at $s=7$, $R+0.34b_h \ge 0$ ($k=3$) and $R+0.28b_h \ge 0$ ($k=4$); at $s=6, k=3$, $R = b_h - 3.625$ handles $b_h \ge 3$ even with $0.375$ refunds, while for $b_h=2$ either two $0.82$ refunds suffice or a $0.375$ refund forces that high-high edge to be used at $h$, leaving $\ge 7-5 = 2$ adjustable low edges.
+ \item $k=s-2$: non-Type-1 neighbors or $b_h \le 1$ or $b_h \ge 3$ work as in Section~\ref{sec:large-s}; for $b_h=2$, replace $3.2, 1.2$ in Lemma~\ref{lem:two-recolor}(b) by $2p, 2p-2$, noting $j(2p-2)+j(r+\epsilon)+(2-j)R_{s-2} \ge 2+4\epsilon$ and $2(s-1-(2p-2)) \ge s+1$.
+ \item $k=s-1$: pay $s+1-p$ on ordinary low edges; $b_h=0$ as before, $b_h \ge 2$ leaves $\ge -(s+2)+\epsilon(s-1)+b_h+(p-1)(2s-1-b_h)+b_h R_{s-1} \ge 0$, and $b_h=1$ uses either a $2$-unit subsidy or $\ge s-1$ adjustable edges. $k=s$ also pays $s+1-p$ to non-weak neighbors ($3(p-1)-1 \ge 2\epsilon$, $(2s-3)\epsilon > 1+2\epsilon$).
+\end{itemize}
+
+\subsection{Single-exception fixed-edge lemma and $s = 4, 5$}
+
+\begin{lemma}[Single-exception fixed-edge lemma]\label{lem:single-fixed}
+For $2 \le k_h \le s$, outside $O_s(1)$ global exceptions, every $h \in H$ has at most one neighbor $x$ such that $xh$ is a fixed edge, $P(x) = s+1$, and $x$ touches no empty-slot or adjustable edge and at least one low-low edge.
+\end{lemma}
+
+\begin{proof}
+By the minus-$1$ variant of Theorem~\ref{thm:deferred}, such $x$ has no common neighbor with $h$. Two such neighbors $x,y$ of $h$ must be nonadjacent. Add $xy$ with a fresh color; $hx$ blocks $hy$ so $x$ needs one fewer match at $h$ (and symmetrically at $y$), leaving just enough low-low edges to fill greedily from the two centers' color sets (common low neighbors forbid $\le s-1$ colors). Shared Type-1 neighbors are automatically blocked by common neighbor $h$; shared excess-$\ge 2$ neighbors still receive their full required matches without altering their colors; unshared weight-$1$ neighbors are deferred via Theorem~\ref{thm:deferred} (their auxiliary low edges cannot touch the opposite new center $x$ or $y$), contradiction.
+\end{proof}
+
+By Table~\ref{tab:certs}, $s=4,5$ have zero negative Type-1 profiles under $I$ with $2D$ and the special $(1, s-2), F=0$ refund. Here high vertices transfer $\min(k,s)$ only along Type-1 edges, and no transfers occur along other high-high edges.
+
+\textbf{Case $s=5$ ($B(2) = 114/7$, $B(3) = 192/7$, target $6$).} Adjustable excess-$2,3$ edges pay $2.3, 3.4$. Fixed excess-$2$ edges pay $2.6$, raised to $3$ when the low vertex otherwise has only another fixed excess-$2$ edge and low-low edges; fixed excess-$3$ edges pay $3.7$, raised to $4$ when the low vertex otherwise has a weight-$2$ Type-1 edge and low-low edges. By Lemma~\ref{lem:single-fixed}, each hub has at most one raised edge. Every degree-$5$ vertex reaches $6$ (two fixed-$2$ plus an empty slot gives $5.2+6/7 > 6$; fixed-$3$ plus adjustable-$2$ gives $6$; all-weight-$1$ gets $1.5\cdot 5 > 6$). For $k=2$: $b_h=0$ all adjustable; $b_h=1$ with a Type-1 neighbor takes $4$ adjustable edges ($\le 4(2.3)+2.6+3+1.43 \le 114/7$); other $b_h \ge 1$ pay $\le (7-b_h)2.6 + 0.4 + 1.43 b_h$ (dropping $1.43$ if $b_h=1$ non-Type-1). For $k=3$: $b_h=0$ all adjustable; $b_h=1$ with Type-1 cannot be a special exception and takes $4$ adjustable edges ($\le 4(3.4)+3(3.7)+0.3+1.9 \le 192/7$); $b_h=2$ with two special exceptions takes $2$ adjustable edges ($\le 2(3.4)+4(3.7)+0.3+2(3-0.3-1/7)$); otherwise fixed payments $(8-b_h)3.7 + 0.3$ plus net transfers suffice. For $k=4$: $b_h=0$ all adjustable; $b_h=1$ Type-1 takes $4$ adjustable edges (paying $4$, fixed $4.5$); $b_h \ge 2$ gives $4.5(9-b_h)+3.45b_h \le B(4)$. For $k=5$: pay $6$ to weak neighbors (at most one by Lemma~\ref{lem:two-recolor}(a)) and $4.5$ to others, saving $\ge 0.5(m_h-1)-1+b_h/7 \ge 2/7$.
+
+\textbf{Case $s=4$ ($B(2)=40/3$, $B(3)=22$, $B(4)=92/3$, target $5$).} Adjustable excess-$2$ edges pay $2.2$; fixed pay $2.8$, raised to $3$ (at most once per hub by Lemma~\ref{lem:single-fixed}) when matched with a weight-$2$ Type-1 edge and low-low edges. Excess-$3$ edges pay $3$ (all adjustable if $b_h=0$), raised to $11/3$ (at most once per hub) when matched with a weight-$1$ edge and low-low edges. Then fixed-$3$ plus weight-$1$ plus empty slot gives $3+4/3+5/6 > 5$, and fixed-$2$ plus adjustable-$2$ gives $5$. For $k=3$: total $\le 3(7-b_h)+2/3+2.25b_h \le 22$. For $k=2$: $b_h=0$ all adjustable; $b_h=1$ Type-1 takes $3$ adjustable edges ($\le 3(2.2)+2.8+3+2-13/12 \le 40/3$); $b_h \ge 3$ fixed payments $\le (6-b_h)2.8+0.2+(2-7/12)b_h$; $b_h=2$ with no special exception or a non-Type-1 neighbor fits fixed; $b_h=2$ with two special exceptions takes $2$ adjustable edges ($\le 2(2.2)+2(2.8)+0.2+2(2-7/12)$). If $b_h=2$ has one special exception and one ordinary Type-1 neighbor, take an unused low neighbor $z$ as in Lemma~\ref{lem:two-recolor}(b): if $z$ has $\ge 2$ non-empty-slot high-low edges, pay $7/3$ on $hz$ (other $3$ edges $\le 3+2(2.8)$ plus $7/3$ net transfer $\le 40/3$); otherwise the recoloring of Lemma~\ref{lem:two-recolor}(b) rules out other low neighbors having only a single weight-$2$ edge (using any extra empty slot directly in the recoloring), so the other $3$ low edges each need only $2.5$ ($3+3(2.5)+7/3 = 12.833\dots \le 40/3$). For $b_h=1$ with a non-Type-1 neighbor: if excess $2$, take $2$ adjustable edges ($\le 2(2.2)+3(2.8)+0.2$); if excess $\ge 3$, that neighbor subsidizes $1$ (retaining $\ge 2.25$).
+
+For $k=4$ ($s=4$), pay $5$ to a weak neighbor (at most one) and $11/3$ to others. Relative to paying $4$ per edge, a weak neighbor costs $1/3$ extra while saving $(m_h-1)/3 - 1 + b_h/6$, sufficient for $m_h \ge 2$. When $m_h = 1, b_h = 7$, a non-Type-1 neighbor subsidizes the deficit; if a Type-1 neighbor is not $((4), F=0)$, Table~\ref{tab:certs} (raising $R_4$ to $1/3$) leaves only $((4), F=0)$ deficient, so every non-$((4),F=0)$ neighbor refunds an extra $1/6$. If all $7$ neighbors are $((4), F=0)$, then the weak neighbor $x$ shares no common neighbor with $h$. Take two distant such vertices $x,y$; erase all colors at $h$ and its $7$ Type-1 neighbors. Use a single palette of $8$ fresh colors for the $8$ edges at $h$ at both sites (matching $\col(hx)$ across the two sites), greedily color the $4$ remaining edges at each of the $7$ Type-1 neighbors from this $8$-color palette (at most $4$ forbidden at the Type-1 vertex and $3$ at the low endpoint), give $xy$ another color from the $8$-palette, and fill the $3$ empty slots at each of $x,y$ from the $8$-palette (erasing empty-slot edges first), deferring any external empty-slot hubs via Theorem~\ref{thm:deferred}. Every high-high edge at $h$ sees at most $8$ colors across both centers, and $xy$ has matching colors, contradiction.
+
+\subsection{The case $s = 3$}
+
+With $p = 1.2$, $r = 0.4$, $R = (0.8, 0.2)$, no special exceptions, and $I=0$ in Table~\ref{tab:certs}, only three profiles are negative:
+\begin{itemize}
+ \item \textbf{Type 甲}: $a = (1,1), F = 1$ (deficit $0.4$ if it pays $0.4$ to a Type 乙 neighbor; no deficit if it does not use its high-high edge as a witness). We waive 甲's payments to non-乙 vertices and only inspect its income when it pays a Type 乙 neighbor.
+ \item \textbf{Type 乙}: $a = (1,1), F = 0$ (needs two incoming payments of $0.4$).
+ \item \textbf{((3), F=0)}: deficit $0.4$.
+\end{itemize}
+Let $g$ be Type 乙, $h$ a Type 甲 neighbor of $g$, and $u$ the other Type-1 neighbor of $h$. Both witnesses of $g$ use exclusive low edges, so $hg$ must be used at $h$ (to block $hu$), while $gh$ at $h$ uses the unique marked low edge of $h$; hence $hu$ is unused at $h$.
+\begin{itemize}
+ \item If $hu$ is also unused at $u$, among the $3$ colors at $g$ besides $gh$, at least one color $c$ does not appear among the $3$ colors at $u$ besides $uh$ (which includes $\col(hg)$). If $c$ already appears at $h$ on a marked edge other than $gh$'s witness (not on $h$'s unmarked edge, lest re-choosing make $h$ Type 乙), switch $gh$'s witness to $c$, freeing $g$'s exclusive low edge. Otherwise erase $h$'s unmarked low edge if it had color $c$, recolor $hu$ to $c$ (giving $h$'s old witness edge a fresh color if it had color $c$), and make $hu$ the witness for $hg$: either $g$ loses a mark (contradicting $|\{F=0\}|$ minimality) or $h$ gains an unmarked low edge (contradicting $|\{F=1\}|$ minimality).
+ \item Thus $uh$ is used at $u$. If $u$ is not Type 甲, it pays $0.4$ to $h$. If $u$ is also Type 甲, then $gh$ and $hu$ use exclusive low edges at $g$ and $u$, and an exclusive low edge plus $hg$ at $h$. If the low endpoints of those exclusive low edges at $g$ and $u$ are distinct, recolor all three exclusive low edges (at $g, h, u$) with a single fresh color (the low endpoint at $h$ cannot equal either of the other two, since otherwise $gh$ or $hu$ would share a common neighbor and need no witness). Now $hg$ is no longer used! Then move the color of $g$'s other low edge (say $c'$) onto $gh$ and recolor that low edge with a fresh color (or switch $gh$'s witness to $c'$ if $c'$ already appears at $h$ on a marked edge, erasing $h$'s unmarked edge first if $c'$ is on it), freeing $g$'s first low edge and contradicting minimality.
+ \item Therefore $g$ and $u$ share the low endpoint $z$ of those two edges. Waive $h$'s $0.4$ payment to $g$, and instead have $g$ pay $0.4$ less on $gz$. Notice $w(gz) = 2$ and $w(uz) = 1$; outside $O(1)$ exceptions ($P(z) \ge 4$), $z$'s third edge must be a non-empty-slot high-low edge, so $z$ receives at least $1.6 + 1.2 + 1.2 = 4$ (and each Type 乙 uses two distinct low edges, so no double deduction occurs at $z$).
+\end{itemize}
+For $k=2$ ($B(2)=10.4$, target $4$): $b_h=0$ pays $2$; $b_h \ge 1$ fixed pays $2$, raised to $2.8$ at most once per hub (Lemma~\ref{lem:single-fixed}) when paired with a weight-$1$ edge and a low-low edge ($2+1.2+0.8=4$ with an empty slot; $\ge 2(5-b_h)+0.8+1.2b_h \le 10.4$). For $k=3$ ($B(3)=17.6$): without weak neighbors pay $2.8$ per degree-$3$ edge ($\le 2.8m_h + 2.8b_h - \text{refunds} \le 17.6$); with a weak neighbor $x$ pay $4$ to $x$ and $2$ to remaining degree-$3$ neighbors. Indeed, if another degree-$3$ neighbor $y$ had only one weight-$1$ neighbor $v$ and one low-low/empty-slot edge, adding $xy$ (nonadjacent by Lemma~\ref{lem:two-recolor}(a)) with one of the $4$ colors at $h$ outside $\{hx,hy\}$ avoiding $\col(yv)$, then filling $y$'s empty slot first and one of $x$'s two empty slots avoiding $y$'s endpoint (at least $3$ choices each, blocking shared empty-slot hubs automatically), leaves a safe coloring, contradiction. Thus if $m_h \ge 2$, $4 + 2(m_h-1) + 2.8b_h \le 17.6$. If $m_h = 1, b_h = 5$, we need $0.4$: any non-Type-1 neighbor or non-$((3),F=0)$ Type-1 neighbor supplies $0.4$ (if multiple excess-$3$ hubs claim from one Type-1 vertex, subtracting $0.4$ per excess-$3$ neighbor in Table~\ref{tab:certs} leaves only $((3), F=0)$ negative). If all $5$ neighbors are $((3), F=0)$, use the same full-star recoloring as at the end of $s=4$ with $6$ fresh colors instead of $8$ ($5$ Type-1 neighbors, $3$ remaining low edges each; weak neighbor $x$ shares no common neighbor with $h$). Excess $\ge 4$ follows Section~\ref{sec:large-s}.
+
+\section{The case $s = 2$}\label{sec:s2}
+
+For $s = 2$, $B(1) = 9/4$, $B(2) = 15/2$, $B(3) = 51/4$, and degree-$2$ low vertices target payment $3$ (vertices of degree $\le 1$ require $0$). Call vertices of excess $\ge 2$ \emph{outer hubs}, and partition the induced subgraph $G[H_1]$ on Type-1 vertices into connected components, classified by the number $q$ of edges going from the component to outer hubs. Components with $q=0$ are \emph{independent components}.
+
+Outside $O(1)$ degree-$2$ vertices that touch neither an outer hub nor a non-independent component, color all independent components and their low edges using one shared palette of $4$ fresh colors via Vizing's theorem, keeping existing colors elsewhere on $H$; any old center edge in an independent component sees at most $4$ colors across both centers, and any two distant degree-$2$ vertices whose colors belong to this $4$-palette can be joined and greedily recolored within the $4$ colors. Moreover, Theorem~\ref{thm:deferred} excludes degree-$2$ vertices whose unique high neighbor is Type-1 (and those with a $q=0$ isolated Type-1 neighbor plus another Type-1 neighbor, since the first edge has weight $0$).
+
+On independent components, Type-1 vertices with $b = 0, 1, \ge 2$ pay $0.75, 1.125, 1.5$ per low edge, never exceeding $9/4$. On non-independent components, if it is a single vertex with $q=1$ it pays $2$ on each of its two low edges (deficit $4 - 9/4 = 1.75$); otherwise Type-1 vertices with $b=1$ pay $1.875$ per low edge and those with $b \ge 2$ pay $2$ per low edge (so every surviving degree-$2$ vertex touching only Type-1 neighbors receives $\ge 3$, even when paired with a $1.125$ edge, because $1.875 + 1.125 = 3$). Writing $n_i$ ($i \in \{1,2,3\}$) for the number of component vertices with $b = i$, connectivity gives $n_1 + 2n_2 + 3n_3 \ge 2(n_1 + n_2 + n_3) - 2 + q$, hence $n_1 \le n_3 + 2 - q$. For every non-independent component other than single-vertex $q=1$, its net deficit is at most
+\[
+ 1.5\,n_1 - 0.25\,n_2 - 2.25\,n_3 \le 1.5(2 - q) - 0.25\,n_2 - 0.75\,n_3.
+\]
+Hence $q \ge 2$ components have $\le 0$ deficit; only $q=1$ components draw from their unique outer hub: $1.75$ for size $1$, $1.25$ for size $2$ ($n_1=n_2=1$), and $\le 1$ for size $\ge 3$.
+
+\begin{lemma}[Excess-$2$ outer hubs for $s=2$]\label{lem:s2-outer}
+Fix an excess-$2$ outer hub $h$ ($d(h) = 4$). Call a degree-$2$ neighbor $x$ of $h$ a \emph{weak neighbor} if $x$'s other edge is a low-low edge or goes to a $b=0$ Type-1 vertex. Outside $O(1)$ exceptions:
+\begin{enumerate}
+ \item[(a)] $h$ has at most one weak neighbor.
+ \item[(b)] If $h$ has a weak neighbor $x$, then $h$ cannot also have a degree-$2$ neighbor $y$ whose other neighbor $v$ is a Type-1 vertex with $b_v = 1$ whose unique high neighbor $u$ is Type-1.
+ \item[(c)] If all high neighbors of $h$ belong to $q=1$ components of size $\le 2$ (including $b_h=0$), then $h$ has no weak neighbor.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} By Theorem~\ref{thm:deferred} (minus-$1$ variant), a weak neighbor $x$ has no common neighbor with $h$. Two nonadjacent weak neighbors $x,y$ are ruled out by adding $xy$ with one of the $2$ colors at $h$ outside $\{hx,hy\}$ and finishing their remaining empty slots via Theorem~\ref{thm:deferred}.
+
+\textbf{(b)} Suppose $h$ has both weak neighbor $x$ and $(y,v,u)$. Add $xy$, let $vz$ be $v$'s other low edge, keep $\col(vu)$ and the colors at $u$ fixed, and erase $yv, vz$ and low-low edges at $x,y$. Let $Q$ be the two colors at $h$ outside $\{hx,hy\}$, and $A$ the two colors at $u$ outside $uv$ (so $\col(vu) \notin A$, and $a := \col(hy) \notin Q$). Choose $c \in Q$ for $xy$ so that $v$'s two edges $vz, yv$ contain at least one color from $A$ (blocking $uv$) and $\{vu, vz\}$ meets $\{c, a\}$ (blocking $yv$, while $hx,hy$ are already blocked by common neighbors and $c$):
+\begin{itemize}
+ \item If $\col(vu) = a$ or $\col(vu) \in Q$, take $c = \col(vu)$ in the latter case and arbitrary $c \in Q$ in the former; assign $vz$ an $A$-color allowed at $z$ (at most $1$ forbidden at $z$), and $yv$ a fresh color.
+ \item Otherwise, if $a \in A$ and $z$ allows $a$, assign $vz$ color $a$ and $yv$ a fresh color; if $a \in A$ and $z$ forbids $a$, pick $c \in Q \setminus A$ (nonempty since $a \in A \setminus Q$), assign $vz$ color $c$ and $yv$ the other color in $A$.
+ \item If $a \notin A$, pick $c \in Q$ allowed at $z$, assign $vz$ color $c$ and $yv$ the color in $A \setminus \{c\}$.
+\end{itemize}
+Completing $x$'s remaining empty slot via Theorem~\ref{thm:deferred} yields a safe coloring of $G+xy$ (checking properness at $y, v, z$ and preserving all old witnesses except $uv$, which is blocked by $A$), contradiction.
+
+\textbf{(c)} Take two distant such vertices $x,y$ (isolated at fixed radius after deleting vertices of degree $> 4$). Erase all colors at both $h$'s and their $\le 2$-vertex $q=1$ components. Color the four edges at each $h$ with one shared palette of $4$ fresh colors (matching $\col(hx)$ across the two sites). On each $2$-vertex component $huw$ ($h-u-w$), color $uw$ and $u$'s single low edge with distinct colors from the $4$-palette different from $\col(hu)$ ($z$ forbids $\le 1$ color), and give a $1$-vertex component's two low edges distinct colors in the $4$-palette avoiding its edge to $h$. On $w$, give one low edge a color at $u$ other than $\col(uw)$ and the other a fresh color. Give $xy$ and the other empty slots at $x,y$ colors from the same $4$-palette ($\col(xy) \ne \col(hx)$), completing external empty-slot neighbors via Theorem~\ref{thm:deferred} (note $x$ has no common neighbor with $h$), contradiction.
+\end{proof}
+
+Consequently, an excess-$2$ hub $h$ without a weak neighbor pays $1.875$ per low edge, totaling $\le 4 \cdot 1.875 = 7.5$ including component demands ($\le 1.75$ per $q=1$ component). If $h$ has a weak neighbor, it pays $3$ to it, $1.5$ to every other low edge, and by Lemma~\ref{lem:s2-outer}(c) has at least one high-high edge claiming $\le 1$, totaling at most
+\[
+ 3 + 1.5(3 - b_h) + 1 + 1.75(b_h - 1) \le 7.5 \qquad (1 \le b_h \le 3).
+\]
+In the latter case, any other degree-$2$ neighbor $y$ of $h$ touching a Type-1 neighbor $v$ receives $\ge 1.5$ from $v$ (since $v$ paying $1.125$ has $b_v=1$ with a $q=1$ Type-1 neighbor $u$, ruled out by Lemma~\ref{lem:s2-outer}(b)); touching an outer hub also gives $\ge 1.5$. Finally, an excess-$3$ hub has at most $2$ pure neighbors (Lemma~\ref{lem:pure-clique}, paid $3$), pays $2.25$ to remaining low edges, and pays $\le 1.75$ per high-high edge, totaling $\le 2 \cdot 3 + 3 \cdot 2.25 = 12.75 = B(3)$; excess $\ge 4$ hubs directly pay $3$ to every low neighbor and $\le 1.75$ to every high-high edge ($3(6-b_h) + 1.75b_h \le 24 - 1.25b_h$ vs.\ $B(k) = (11/2)k - 3 \ge 19$). Combining Sections~\ref{sec:large-s}--\ref{sec:s2} proves $(s+1)(n - |H| - O_s(1)) \le \sum_{h\in H} B(k_h)$ for all $s \ge 2$, completing Theorem~\ref{thm:main}.
+
+\section{Concluding remarks}
+
+Theorem~\ref{thm:main} settles the leading coefficient $\frac{(s+1)^2}{2s+3}$ of $\sat(n, D(s))$ for every fixed $s \ge 2$. Two natural open directions remain: (1) tightening the additive constant $O_s(1)$ (which grows with the forbidden-ball constants $B_s$ in Theorem~\ref{thm:deferred} and Lemma~\ref{lem:two-recolor}), and (2) determining whether global recoloring vs.\ fixed-coloring saturation differ asymptotically for wider families of bounded-diameter trees such as unbalanced double stars $S_{p,q}$ with small $p,q$ or caterpillars.
+
+\head{AI disclosure.} OpenAI Codex and Google Antigravity assisted with proof development, independent verification, Python rational-certificate scripting, drafting, and bilingual translation. The three Python scripts in \texttt{tools/} independently verify the exact rational certificates in Table~\ref{tab:certs}, $1{,}584$ cyclic constructions across $s=2..25$, and all $s=2$ component inequalities and local colorings; no formal proof certificate (such as Lean) has been constructed for the full theorem.
+
+\appendix
+\section{Rational certificate notes}
+
+In Table~\ref{tab:certs}, all entries are exact rational numbers verified without floating-point arithmetic in \texttt{tools/verify\_small\_s\_budgets.py}. When $s=4$ and $R_4 = 1/6$ is raised to $1/3$, $((4), 0)$ becomes the sole negative profile (balance $-1/6$). For $s=6$, replacing $R_3 = 0.82$ by $0.375$ yields exact balances $3/8$ on $((1,1,3), 0)$ and $0$ on $((2,3), 0)$.
+
+\small
+\begin{thebibliography}{99}
+\bibitem{baker} P. Baker et al. Proper rainbow saturation for trees of diameter at least four. \href{https://arxiv.org/abs/2409.15258v2}{arXiv:2409.15258v2} (\doi{10.1016/j.disc.2026.115143}).
+\bibitem{bll} C. Bo, X. Lian and H. Liu. Preprint on weak rainbow saturation, \href{https://arxiv.org/abs/2609.03823}{arXiv:2609.03823}.
+\bibitem{buchanan} C. Buchanan. \emph{Odd Covers and Graph Saturation}. Ph.D. dissertation, University of Vermont, 2025, Section 6.3, Theorem 6.13.
+\bibitem{lm} D. Lane and N. Morrison. Proper rainbow saturation for trees. \href{https://arxiv.org/abs/2409.15275v2}{arXiv:2409.15275v2}.
+\end{thebibliography}
+\end{document}
